@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nuestro Universo ✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink: #ff4d6d;
+            --bg: #020205;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            background-color: var(--bg);
+            font-family: 'Poppins', sans-serif;
+            color: white;
+            touch-action: none;
+        }
+
+        #welcome-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 10000;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center;
+            transition: transform 1.2s cubic-bezier(0.77, 0, 0.175, 1);
+            background: black;
+        }
+
+        .bg-media {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            object-fit: cover;
+            z-index: -1;
+            filter: brightness(0.5);
+        }
+
+        #start-btn {
+            padding: 18px 40px;
+            font-size: 1.2rem;
+            background: rgba(255, 77, 109, 0.2);
+            color: white;
+            border: 2px solid var(--pink);
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 30px var(--pink);
+            font-weight: 600;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s;
+        }
+
+        #header {
+            position: fixed; top: 5%; width: 100%; text-align: center;
+            z-index: 100; pointer-events: none; opacity: 0;
+            transition: opacity 2s ease;
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(2rem, 8vw, 4rem);
+            margin: 0;
+            background: linear-gradient(to bottom, #fff, var(--pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 15px rgba(255, 77, 109, 0.6));
+        }
+
+        #viewport {
+            width: 100vw; height: 100vh;
+            /* Bajamos la perspectiva para que los objetos se vean más grandes y cercanos */
+            perspective: 800px; 
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        #galaxy {
+            position: relative;
+            transform-style: preserve-3d;
+            /* Aseguramos que el contenedor base no tenga dimensiones para que todo parta del centro (0,0) */
+            width: 0; height: 0; 
+        }
+
+        /* CORRECCIÓN IMAGEN CENTRAL */
+        .core-photo {
+            position: absolute;
+            /* Usamos translate3d para asegurar que esté en el centro exacto del eje Z */
+            transform: translate3d(-50%, -50%, 0); 
+            z-index: 10;
+        }
+
+        .core-photo img {
+            width: clamp(140px, 45vw, 240px); /* Más grande en móviles */
+            height: clamp(140px, 45vw, 240px);
+            object-fit: cover;
+            border-radius: 50%;
+            -webkit-mask-image: radial-gradient(circle, black 50%, transparent 80%);
+            mask-image: radial-gradient(circle, black 50%, transparent 80%);
+            filter: drop-shadow(0 0 25px white);
+        }
+
+        /* FOTOS ORBITALES */
+        .photo-node {
+            position: absolute;
+            transform-style: preserve-3d;
+            top: 0; left: 0; /* Parten del centro del galaxy */
+        }
+
+        .photo-node img {
+            /* Agrandamos las fotos en móvil */
+            width: clamp(100px, 28vw, 150px); 
+            height: clamp(100px, 28vw, 150px);
+            object-fit: cover;
+            border-radius: 50%;
+            transform: translate(-50%, -50%); /* Centra la imagen sobre su nodo */
+            -webkit-mask-image: radial-gradient(circle, black 40%, transparent 75%);
+            mask-image: radial-gradient(circle, black 40%, transparent 75%);
+            box-shadow: 0 0 20px rgba(255, 77, 109, 0.3);
+        }
+
+        .star { position: absolute; background: white; border-radius: 50%; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+    <div id="welcome-screen">
+        <video class="bg-media" autoplay muted loop playsinline>
+            <source src="imagenes/KlickPin Video.mp4" type="video/mp4">
+        </video>
+        <h2 style="font-family: 'Dancing Script'; font-size: 3rem; color: white; margin-bottom: 30px; text-shadow: 0 0 20px black;">
+            Hola, mi cielo...
+        </h2>
+        <button id="start-btn">Ver nuestro universo ✨</button>
+    </div>
+
+    <div id="header">
+        <h1>Eres mi Galaxia Favorita</h1>
+    </div>
+
+    <div id="viewport">
+        <div id="galaxy">
+            <div class="core-photo">
+                <img src="imagenes/dudu10.jpg" alt="Centro">
+            </div>
+            </div>
+    </div>
+
+    <audio id="musica" loop>
+        <source src="The Police - Every Breath You Take.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const galaxy = document.getElementById('galaxy');
+        const startBtn = document.getElementById('start-btn');
+        const welcome = document.getElementById('welcome-screen');
+        const audio = document.getElementById('musica');
+
+        audio.volume = 0.2;
+
+        const fotos = [
+            './imagenes/d1.gif', './imagenes/d2.gif', './imagenes/d3.gif', './imagenes/d5.gif', 
+            './imagenes/d7.gif', './imagenes/dudu1.gif', './imagenes/g6.gif', './imagenes/hug.gif'
+        ];
+
+        function build() {
+            const isMobile = window.innerWidth < 600;
+            const starCount = isMobile ? 400 : 900;
+            
+            // Crear Estrellas
+            for(let i=0; i < starCount; i++) {
+                const s = document.createElement('div');
+                s.className = 'star';
+                // Reducimos el radio de dispersión en móvil para que se vea más denso
+                const spread = isMobile ? 25 : 45;
+                const dist = Math.sqrt(i) * spread;
+                const angle = i * 0.25;
+                const x = Math.cos(angle) * dist;
+                const z = Math.sin(angle) * dist;
+                const y = (Math.random() - 0.5) * (dist * 0.6);
+                
+                s.style.width = (Math.random() * 2) + 'px';
+                s.style.height = s.style.width;
+                s.style.transform = `translate3d(${x}px, ${y}px, ${z}px)`;
+                galaxy.appendChild(s);
+            }
+
+            // Crear Fotos
+            fotos.forEach((url, i) => {
+                const node = document.createElement('div');
+                node.className = 'photo-node';
+                
+                const angle = (i / fotos.length) * Math.PI * 2;
+                // ACERCAMOS LAS FOTOS: 180 en móvil es una distancia perfecta para que se vean grandes
+                const dist = isMobile ? 180 : 450; 
+                const x = Math.cos(angle) * dist;
+                const z = Math.sin(angle) * dist;
+                // Reducimos la oscilación vertical en móvil
+                const y = Math.sin(i) * (isMobile ? 50 : 100); 
+                
+                node.style.transform = `translate3d(${x}px, ${y}px, ${z}px)`;
+                
+                const img = document.createElement('img');
+                img.src = url;
+                node.appendChild(img);
+                galaxy.appendChild(node);
+            });
+        }
+
+        startBtn.addEventListener('click', () => {
+            welcome.style.transform = 'translateY(-100%)';
+            document.getElementById('header').style.opacity = '1';
+            audio.play();
+        });
+
+        let rx = -15, ry = 0, isDown = false, lx, ly;
+        const start = (e) => { 
+            isDown = true; 
+            lx = e.touches ? e.touches[0].clientX : e.clientX; 
+            ly = e.touches ? e.touches[0].clientY : e.clientY; 
+        };
+        const move = (e) => {
+            if(!isDown) return;
+            const cx = e.touches ? e.touches[0].clientX : e.clientX;
+            const cy = e.touches ? e.touches[0].clientY : e.clientY;
+            // Sensibilidad un poco más alta para móvil
+            const sensitivity = window.innerWidth < 600 ? 0.4 : 0.25;
+            ry += (cx - lx) * sensitivity; 
+            rx -= (cy - ly) * sensitivity;
+            galaxy.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+            lx = cx; ly = cy;
+        };
+
+        window.addEventListener('mousedown', start);
+        window.addEventListener('touchstart', start);
+        window.addEventListener('mousemove', move);
+        window.addEventListener('touchmove', move, { passive: false });
+        window.addEventListener('mouseup', () => isDown = false);
+        window.addEventListener('touchend', () => isDown = false);
+
+        build();
+    </script>
+</body>
+</html>
